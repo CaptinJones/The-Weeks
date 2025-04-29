@@ -1,0 +1,266 @@
+// ----------------------------------------------------------------------------
+// Laser.cs
+// ----------------------------------------------------------------------------
+using UnityEngine;
+
+public class Laser : MonoBehaviour
+{
+    public float speed = 10f;
+    private Vector3 direction;
+    private LineRenderer lineRenderer;
+    private GameController gameController; // Reference to the game controller
+
+    void Start()
+    {
+        lineRenderer = GetComponent<LineRenderer>();
+        gameController = FindObjectOfType<GameController>();
+        if (gameController == null)
+        {
+            Debug.LogError("GameController not found in the scene!");
+        }
+    }
+
+    public void SetDirection(Vector3 newDirection)
+    {
+        direction = newDirection.normalized;
+    }
+
+    void Update()
+    {
+        if (gameController != null && !gameController.IsGameActive()) return;
+
+        RaycastHit2D hit = Physics2D.Raycast(transform.position, direction);
+
+        if (hit.collider != null)
+        {
+            lineRenderer.SetPosition(0, transform.position);
+            lineRenderer.SetPosition(1, hit.point);
+            transform.position = hit.point; // Move laser head to hit point
+
+            if (hit.collider.CompareTag("Mirror"))
+            {
+                direction = Vector2.Reflect(direction, hit.normal);
+            }
+            else if (hit.collider.CompareTag("Obstacle"))
+            {
+                Debug.Log("Laser hit obstacle! Game Over.");
+                if (gameController != null)
+                {
+                    gameController.GameOver();
+                }
+                enabled = false; // Stop laser movement
+            }
+            else if (hit.collider.CompareTag("EndFlag"))
+            {
+                Debug.Log("Laser reached the end flag! Level Complete.");
+                if (gameController != null)
+                {
+                    gameController.LevelComplete();
+                }
+                enabled = false; // Stop laser movement
+            }
+            else
+            {
+                transform.position += direction * speed * Time.deltaTime;
+                lineRenderer.SetPosition(0, transform.position - direction * 0.1f);
+                lineRenderer.SetPosition(1, transform.position);
+            }
+        }
+        else
+        {
+            transform.position += direction * speed * Time.deltaTime;
+            lineRenderer.SetPosition(0, transform.position - direction * 0.1f);
+            lineRenderer.SetPosition(1, transform.position);
+        }
+    }
+}
+
+// ----------------------------------------------------------------------------
+// LevelGenerator.cs
+// ----------------------------------------------------------------------------
+using UnityEngine;
+using System.Collections.Generic;
+using Random = UnityEngine.Random;
+
+public class LevelGenerator : MonoBehaviour
+{
+    public GameObject mirrorPrefab;
+    public GameObject obstaclePrefab;
+    public GameObject endFlagPrefab;
+    public GameObject laserStartPrefab;
+    public Vector2 levelSize = new Vector2(20, 12);
+    public int numMirrorsMin = 3;
+    public int numMirrorsMax = 7;
+    public int numObstaclesMin = 2;
+    public int numObstaclesMax = 5;
+    public float obstacleAvoidanceRadius = 1f;
+
+    public GameObject GenerateLevel()
+    {
+        GameObject levelRoot = new GameObject("GeneratedLevel");
+
+        // 1. Place Start Laser
+        GameObject laserStart = Instantiate(laserStartPrefab, new Vector3(-levelSize.x / 2 + 1, Random.Range(-levelSize.y / 2 + 1, levelSize.y / 2 - 1), 0), Quaternion.identity, levelRoot.transform);
+        Laser laserComponent = laserStart.GetComponent<Laser>();
+        if (laserComponent != null)
+        {
+            laserComponent.SetDirection(Vector3.right); // Example initial direction
+        }
+        LineRenderer lr = laserStart.GetComponent<LineRenderer>();
+        if (lr != null)
+        {
+            lr.startColor = Color.blue;
+            lr.endColor = Color.blue;
+            lr.startWidth = 0.1f;
+            lr.endWidth = 0.1f;
+        }
+
+        List<Vector3> placedObjects = new List<Vector3>();
+        placedObjects.Add(laserStart.transform.position);
+
+        // 2. Place End Flag
+        Vector3 endFlagPosition = GetRandomValidPosition(placedObjects);
+        GameObject endFlag = Instantiate(endFlagPrefab, endFlagPosition, Quaternion.identity, levelRoot.transform);
+        endFlag.tag = "EndFlag";
+        placedObjects.Add(endFlagPosition);
+
+        // 3. Place Mirrors
+        int numMirrors = Random.Range(numMirrorsMin, numMirrorsMax + 1);
+        for (int i = 0; i < numMirrors; i++)
+        {
+            Vector3 mirrorPosition = GetRandomValidPosition(placedObjects);
+            GameObject mirror = Instantiate(mirrorPrefab, mirrorPosition, Quaternion.Euler(0, 0, Random.Range(0, 360)), levelRoot.transform);
+            mirror.tag = "Mirror";
+            placedObjects.Add(mirrorPosition);
+        }
+
+        // 4. Place Obstacles
+        int numObstacles = Random.Range(numObstaclesMin, numObstaclesMax + 1);
+        for (int i = 0; i < numObstacles; i++)
+        {
+            Vector3 obstaclePosition = GetRandomValidPosition(placedObjects);
+            GameObject obstacle = Instantiate(obstaclePrefab, obstaclePosition, Quaternion.identity, levelRoot.transform);
+            obstacle.tag = "Obstacle";
+            placedObjects.Add(obstaclePosition);
+        }
+
+        // 5. Create Level Boundaries (Walls)
+        CreateBoundaryWalls(levelRoot.transform);
+
+        return levelRoot;
+    }
+
+    private Vector3 GetRandomValidPosition(List<Vector3> placedObjects)
+    {
+        int attempts = 0;
+        while (attempts < 100)
+        {
+            Vector3 randomPos = new Vector3(Random.Range(-levelSize.x / 2 + 1, levelSize.x / 2 - 1), Random.Range(-levelSize.y / 2 + 1, levelSize.y / 2 - 1), 0);
+            bool valid = true;
+            foreach (Vector3 placedPos in placedObjects)
+            {
+                if (Vector3.Distance(randomPos, placedPos) < obstacleAvoidanceRadius)
+                {
+                    valid = false;
+                    break;
+                }
+            }
+            if (valid)
+            {
+                return randomPos;
+            }
+            attempts++;
+        }
+        Debug.LogError("Failed to find a valid position after multiple attempts.");
+        return Vector3.zero;
+    }
+
+    private void CreateBoundaryWalls(Transform parent)
+    {
+        float wallThickness = 0.5f;
+        // Top
+        GameObject topWall = GameObject.CreatePrimitive(PrimitiveType.Quad);
+        topWall.transform.localScale = new Vector3(levelSize.x, wallThickness, 1);
+        topWall.transform.position = new Vector3(0, levelSize.y / 2 + wallThickness / 2, 0);
+        topWall.transform.SetParent(parent);
+        topWall.GetComponent<Renderer>().material.color = Color.white; // Set color
+        Destroy(topWall.GetComponent<Collider>()); // Make it non-colliding
+
+        // Bottom
+        GameObject bottomWall = GameObject.CreatePrimitive(PrimitiveType.Quad);
+        bottomWall.transform.localScale = new Vector3(levelSize.x, wallThickness, 1);
+        bottomWall.transform.position = new Vector3(0, -levelSize.y / 2 - wallThickness / 2, 0);
+        bottomWall.transform.SetParent(parent);
+        bottomWall.GetComponent<Renderer>().material.color = Color.white;
+        Destroy(bottomWall.GetComponent<Collider>());
+
+        // Left
+        GameObject leftWall = GameObject.CreatePrimitive(PrimitiveType.Quad);
+        leftWall.transform.localScale = new Vector3(wallThickness, levelSize.y, 1);
+        leftWall.transform.position = new Vector3(-levelSize.x / 2 - wallThickness / 2, 0, 0);
+        leftWall.transform.SetParent(parent);
+        leftWall.GetComponent<Renderer>().material.color = Color.white;
+        Destroy(leftWall.GetComponent<Collider>());
+
+        // Right
+        GameObject rightWall = GameObject.CreatePrimitive(PrimitiveType.Quad);
+        rightWall.transform.localScale = new Vector3(wallThickness, levelSize.y, 1);
+        rightWall.transform.position = new Vector3(levelSize.x / 2 + wallThickness / 2, 0, 0);
+        rightWall.transform.SetParent(parent);
+        rightWall.GetComponent<Renderer>().material.color = Color.white;
+        Destroy(rightWall.GetComponent<Collider>());
+    }
+}
+
+// ----------------------------------------------------------------------------
+// GameController.cs (Basic)
+// ----------------------------------------------------------------------------
+using UnityEngine;
+
+public class GameController : MonoBehaviour
+{
+    public LevelGenerator levelGenerator;
+    private GameObject currentLevel;
+    private bool isGameActive = false;
+
+    void Start()
+    {
+        if (levelGenerator == null)
+        {
+            Debug.LogError("LevelGenerator not assigned in the Inspector!");
+        }
+        StartNewLevel();
+    }
+
+    void StartNewLevel()
+    {
+        if (currentLevel != null)
+        {
+            Destroy(currentLevel);
+        }
+        currentLevel = levelGenerator.GenerateLevel();
+        isGameActive = true;
+        // You might want to position the camera here
+    }
+
+    public void GameOver()
+    {
+        isGameActive = false;
+        Debug.Log("Game Over handled by GameController.");
+        // Display game over UI, allow restart
+        Invoke("StartNewLevel", 2f); // Restart after 2 seconds (example)
+    }
+
+    public void LevelComplete()
+    {
+        isGameActive = false;
+        Debug.Log("Level Complete handled by GameController.");
+        // Display level complete UI, load next level
+        Invoke("StartNewLevel", 2f); // Load next level after 2 seconds (example)
+    }
+
+    public bool IsGameActive()
+    {
+        return isGameActive;
+    }
+}
