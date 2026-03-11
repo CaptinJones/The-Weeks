@@ -1,0 +1,43 @@
+{
+  "env": {
+    "browser": true,
+    "es2021": true
+  },
+  "globals": {
+    "GRID_SIZE": "readonly",
+    "TILE_SIZE": "readonly",
+    "CANVAS_WIDTH": "readonly",
+    "CANVAS_HEIGHT": "readonly",
+    "COLORS": "readonly",
+    "RESOURCE_RATES": "readonly",
+    "GAME_MODES": "readonly",
+    "DIRECTION": "readonly",
+    "PixelRenderer": "readonly",
+    "GameState": "readonly",
+    "Input": "readonly",
+    "BUILDING_TYPES": "readonly",
+    "BUILDING_SPRITES": "readonly",
+    "Grid": "readonly",
+    "Sandbox": "readonly",
+    "WARRIOR_TYPES": "readonly",
+    "WarriorSprites": "readonly",
+    "WarriorManager": "readonly",
+    "ENEMY_TYPES": "readonly",
+    "ADVENTURE_LEVELS": "readonly",
+    "EnemySprites": "readonly",
+    "Adventure": "readonly",
+    "HUD": "readonly",
+    "Sidebar": "readonly",
+    "POWERUP_TYPES": "readonly",
+    "PowerUpManager": "readonly"
+  },
+  "parserOptions": {
+    "ecmaVersion": "latest"
+  },
+  "rules": {
+    "no-unused-vars": "warn",
+    "no-undef": "error",
+    "semi": ["warn", "always"],
+    "no-console": "off"
+  }
+}

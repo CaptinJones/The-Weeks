@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pixelated 2D Sandbox Adventure</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div id="game-container">
+        <canvas id="game-canvas"></canvas>
+        <div id="hud">
+            <div id="resources">
+                <span id="gold-display" class="resource-item">Gold: 500</span>
+                <span id="fuel-display" class="resource-item">Fuel: 100</span>
+            </div>
+            <div id="mode-buttons">
+                <button id="btn-sandbox" class="mode-btn active">Sandbox</button>
+                <button id="btn-adventure" class="mode-btn">Adventure</button>
+                <button id="btn-warriors" class="mode-btn">Warriors</button>
+                <button id="btn-powerups" class="mode-btn">Power-Ups</button>
+            </div>
+        </div>
+        <div id="sidebar" class="hidden">
+            <div id="sidebar-title">Buildings</div>
+            <div id="sidebar-content"></div>
+            <button id="sidebar-close">X</button>
+        </div>
+        <div id="tooltip" class="hidden"></div>
+    </div>
+
+    <!-- Game Engine -->
+    <script src="src/engine/constants.js"></script>
+    <script src="src/engine/pixelRenderer.js"></script>
+    <script src="src/engine/gameState.js"></script>
+    <script src="src/engine/input.js"></script>
+
+    <!-- Game Systems -->
+    <script src="src/buildings/buildingTypes.js"></script>
+    <script src="src/sandbox/grid.js"></script>
+    <script src="src/sandbox/sandbox.js"></script>
+    <script src="src/warriors/warriorTypes.js"></script>
+    <script src="src/warriors/warrior.js"></script>
+    <script src="src/adventure/levelData.js"></script>
+    <script src="src/adventure/adventure.js"></script>
+    <script src="src/ui/hud.js"></script>
+    <script src="src/ui/sidebar.js"></script>
+    <script src="src/ui/powerups.js"></script>
+
+    <!-- Main -->
+    <script src="src/main.js"></script>
+</body>
+</html>

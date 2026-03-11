@@ -1,0 +1,15 @@
+{
+  "name": "pixelated-sandbox-adventure",
+  "version": "1.0.0",
+  "description": "A pixelated 2D sandbox strategy game combining base-building mechanics with D&D-themed adventure gameplay",
+  "main": "index.html",
+  "scripts": {
+    "lint": "eslint src/",
+    "serve": "npx http-server -p 8080 -c-1"
+  },
+  "devDependencies": {
+    "eslint": "^8.56.0"
+  },
+  "keywords": ["game", "sandbox", "pixel-art", "adventure", "strategy"],
+  "license": "MIT"
+}

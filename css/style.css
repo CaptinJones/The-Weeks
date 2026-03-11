@@ -1,0 +1,230 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+@font-face {
+    font-family: 'PixelFont';
+    src: local('Courier New');
+}
+
+body {
+    background: #1a1a2e;
+    overflow: hidden;
+    font-family: 'Courier New', monospace;
+    color: #e0e0e0;
+    user-select: none;
+}
+
+#game-container {
+    position: relative;
+    width: 100vw;
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+#game-canvas {
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+    background: #2d2d44;
+    cursor: crosshair;
+}
+
+#hud {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 16px;
+    background: rgba(0, 0, 0, 0.7);
+    border-bottom: 2px solid #ffcc00;
+    z-index: 10;
+}
+
+#resources {
+    display: flex;
+    gap: 24px;
+}
+
+.resource-item {
+    font-size: 16px;
+    font-weight: bold;
+    text-shadow: 1px 1px 2px rgba(0,0,0,0.8);
+    padding: 4px 12px;
+    border-radius: 4px;
+}
+
+#gold-display {
+    color: #ffcc00;
+    background: rgba(255, 204, 0, 0.15);
+    border: 1px solid #ffcc0044;
+}
+
+#fuel-display {
+    color: #00ccff;
+    background: rgba(0, 204, 255, 0.15);
+    border: 1px solid #00ccff44;
+}
+
+#mode-buttons {
+    display: flex;
+    gap: 8px;
+}
+
+.mode-btn {
+    background: #333355;
+    color: #aaaacc;
+    border: 2px solid #555577;
+    padding: 6px 16px;
+    font-family: 'Courier New', monospace;
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.2s;
+    image-rendering: pixelated;
+}
+
+.mode-btn:hover {
+    background: #444466;
+    color: #ffffff;
+    border-color: #ffcc00;
+}
+
+.mode-btn.active {
+    background: #554400;
+    color: #ffcc00;
+    border-color: #ffcc00;
+}
+
+#sidebar {
+    position: absolute;
+    top: 50px;
+    right: 0;
+    width: 240px;
+    height: calc(100vh - 50px);
+    background: rgba(20, 20, 40, 0.95);
+    border-left: 2px solid #ffcc00;
+    z-index: 20;
+    padding: 16px;
+    overflow-y: auto;
+}
+
+#sidebar-title {
+    font-size: 18px;
+    color: #ffcc00;
+    text-align: center;
+    margin-bottom: 16px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid #ffcc0044;
+}
+
+#sidebar-close {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    background: #662222;
+    color: #ff6666;
+    border: 1px solid #ff6666;
+    width: 24px;
+    height: 24px;
+    cursor: pointer;
+    font-family: 'Courier New', monospace;
+    font-weight: bold;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+#sidebar-close:hover {
+    background: #883333;
+}
+
+.sidebar-item {
+    background: #2a2a4a;
+    border: 1px solid #444466;
+    padding: 10px;
+    margin-bottom: 8px;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.sidebar-item:hover {
+    border-color: #ffcc00;
+    background: #333355;
+}
+
+.sidebar-item-name {
+    color: #ffcc00;
+    font-size: 14px;
+    font-weight: bold;
+    margin-bottom: 4px;
+}
+
+.sidebar-item-desc {
+    color: #8888aa;
+    font-size: 11px;
+    margin-bottom: 6px;
+}
+
+.sidebar-item-cost {
+    color: #ff9900;
+    font-size: 12px;
+}
+
+.sidebar-item.disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+#tooltip {
+    position: absolute;
+    background: rgba(0, 0, 0, 0.9);
+    border: 1px solid #ffcc00;
+    padding: 8px 12px;
+    font-size: 12px;
+    pointer-events: none;
+    z-index: 100;
+    max-width: 200px;
+}
+
+.hidden {
+    display: none !important;
+}
+
+/* Scrollbar styling */
+#sidebar::-webkit-scrollbar {
+    width: 6px;
+}
+
+#sidebar::-webkit-scrollbar-track {
+    background: #1a1a2e;
+}
+
+#sidebar::-webkit-scrollbar-thumb {
+    background: #555577;
+    border-radius: 3px;
+}
+
+#sidebar::-webkit-scrollbar-thumb:hover {
+    background: #ffcc00;
+}
+
+/* Adventure path node styles */
+.path-node {
+    cursor: pointer;
+}
+
+/* Power-up active indicator */
+.powerup-active {
+    animation: pulse 1s infinite;
+}
+
+@keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.6; }
+}
